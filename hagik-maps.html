@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>학익동 매소홀로 468 반경 지도</title>
+<style>html,body{margin:0;background:#fff;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#map{width:780px;height:644px}
+.lb{font-size:13px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1.5px solid #fff}
+.apt{background:#173F35;color:#fff}.sch{background:#2A5D78;color:#fff}.pl{background:#fff;color:#2A5D78;border:1.5px dashed #2A5D78}
+.sta{background:#8E44AD;color:#fff}.big{background:#AF8C45;color:#fff}.area{background:rgba(255,255,255,.88);color:#173F35;font-size:14px;border:1.5px solid #173F35}
+.star{background:#C0392B;color:#fff;font-weight:800;font-size:14px;padding:3px 9px;border-radius:5px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4);white-space:nowrap}
+.mt{background:rgba(255,255,255,.9);color:#3d6b3d;border:1.5px dashed #3d6b3d}
+.rl{color:#8a6a28;font-weight:800;font-size:14px;background:rgba(255,255,255,.9);border-radius:4px;padding:0 5px}
+</style></head><body><div id="map"></div>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=8296dfe26fce4e6b650a19d608abb913&autoload=false"></script>
+<script>
+{const T=[37.4393553,126.6739314];const m=(new URLSearchParams(location.search).get('m')||'1');
+kakao.maps.load(()=>{const LL=(a,b)=>new kakao.maps.LatLng(a,b);
+const map=new kakao.maps.Map(document.getElementById('map'),{center:LL(T[0],T[1]),level:5,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});
+const rings=m==='1'?[500,1000]:[1000,2000,3000];const R=rings[rings.length-1]*1.06;const cos=Math.cos(T[0]*Math.PI/180);
+const dlat=R/111000,dlng=R/(111000*cos);
+map.setBounds(new kakao.maps.LatLngBounds(LL(T[0]-dlat,T[1]-dlng),LL(T[0]+dlat,T[1]+dlng)),0,0,0,0);
+rings.forEach((r,i)=>{new kakao.maps.Circle({map,center:LL(T[0],T[1]),radius:r,strokeWeight:2.5,strokeColor:'#AF8C45',strokeOpacity:1,strokeStyle:'dash',fillColor:'#AF8C45',fillOpacity:i===0?.08:0});
+ const el=document.createElement('span');el.className='rl';el.textContent=r>=1000?(r/1000)+'km':r+'m';
+ new kakao.maps.CustomOverlay({map,position:LL(T[0]-r/111000*0.71,T[1]+r/(111000*cos)*0.71),content:el,yAnchor:.5});});
+const add=(lat,lng,cls,txt,xa=.5,ya=1.2,tx)=>{const el=document.createElement('div');el.className='lb '+cls;el.textContent=txt;if(tx)el.style.transform='translate('+tx[0]+'px,'+tx[1]+'px)';new kakao.maps.CustomOverlay({map,position:LL(lat,lng),content:el,xAnchor:xa,yAnchor:ya,zIndex:3})};
+const at=(px,py,cls,txt)=>{const ll=map.getProjection().coordsFromContainerPoint(new kakao.maps.Point(px,py));add(ll.getLat(),ll.getLng(),cls,txt,0,0)};
+const dot=(lat,lng,col)=>{const el=document.createElement('div');el.style.cssText='width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);background:'+col;new kakao.maps.CustomOverlay({map,position:LL(lat,lng),content:el,xAnchor:.5,yAnchor:.5,zIndex:2})};
+const G='#173F35',B='#2A5D78',Y='#AF8C45',P='#8E44AD';
+if(m==='1'){
+ [['신동아1,2차 938',37.44041,126.67229,1.1,.5],['영남들국화 444',37.43825,126.67388,.5,-.35],['신동아3차 894',37.44041,126.67646,-.08,.5],['신동아4차 630',37.44194,126.67723,-.08,.5],
+  ['신동아5차 594',37.44328,126.67711,-.08,.5],['e편한세상주안에듀서밋 386',37.44466,126.67610,-.06,.6,[35,-28]],['주안파크자이 2,054',37.44726,126.67154,.5,1.3],['학익SK뷰 1,581',37.44102,126.66418,.5,1.3],
+  ['포레나인천학익 562',37.44534,126.66719,1.08,.5],['미추홀트루엘파크 336',37.44613,126.66926,.5,1.35],['주안한신휴플러스 494',37.44345,126.68154,.5,-.4],['대동 402',37.43953,126.66603,.5,-.35]
+ ].forEach(([t,a,b,xa,ya,tx])=>{dot(a,b,G);add(a,b,'apt',t,xa,ya,tx)});
+ [[37.44110,126.67398],[37.44318,126.67412],[37.44212,126.67536],[37.44138,126.67286]].forEach(p=>dot(p[0],p[1],G));
+ add(37.44318,126.67412,'apt','신동아6·7·8차·한국공영 1,502',.62,1.5,[-30,-36]);
+ [['백학초',37.438831,126.672308,1.1,.2],['인주초',37.442388,126.673725,1.12,.2],['연학초',37.443584,126.671930,1.1,.9],['학익여고',37.443857,126.675513,-.12,.9],['문학초',37.439533,126.682425,.5,1.3],['학익고',37.439094,126.663335,.5,-.35]
+ ].forEach(([t,a,b,xa,ya])=>{dot(a,b,B);add(a,b,'sch',t,xa,ya)});
+ dot(37.443013,126.667516,Y);add(37.443013,126.667516,'big','인천지방법원',.5,1.3);
+ dot(37.446826,126.677516,Y);add(37.446826,126.677516,'big','신기시장',-.08,.5);
+ add(37.4335,126.6745,'mt','문학산 (주거 없음)',.5,.5);
+}else{
+ [[37.44041,126.67229],[37.44041,126.67646],[37.44194,126.67723],[37.44318,126.67412],[37.44212,126.67536],[37.44110,126.67398],[37.44328,126.67711]].forEach(p=>dot(p[0],p[1],G));
+ [[37.44102,126.66418],[37.44281,126.66146],[37.44111,126.65864],[37.44374,126.65883]].forEach(p=>dot(p[0],p[1],G));
+ [[37.44726,126.67154],[37.44466,126.67610],[37.44345,126.68154]].forEach(p=>dot(p[0],p[1],G));
+ [[37.45268,126.67754],[37.44691,126.68722]].forEach(p=>dot(p[0],p[1],G));
+ [[37.44960,126.64600],[37.44213,126.64372],[37.44143,126.64640],[37.43967,126.65120]].forEach(p=>dot(p[0],p[1],G));
+ dot(37.46225,126.69176,G);add(37.46225,126.69176,'area','주안더월드스테이트 3,158',.2,1.4);
+ at(440,282,'area','신동아 7개 단지 4,358세대');at(474,244,'area','주안 신축 3개 단지 2,934세대');
+ at(507,179,'area','힐스테이트푸르지오주안·관교한신 4,467');at(13,245,'area','학익 서측 4개 단지 5,858세대');
+ add(37.4455,126.6460,'area','용현학익 도시개발 (SK스카이뷰 3,971 등)',.5,1.5,[-60,-50]);
+ dot(37.44511,126.66143,'#fff');add(37.44511,126.66143,'pl','인하대역푸르지오에듀포레 1,500 (2028)',.5,-.4,[-90,25]);
+ [['송도역',37.429962,126.654676,1.1,.5],['인하대역',37.448339,126.649763,.5,1.3,[-20,-10]],['시민공원역',37.458385,126.681075,.5,1.3],['문학경기장역',37.434651,126.698449,-.06,.5],['주안역',37.465052,126.679968,1.08,.5]
+ ].forEach(([t,a,b,xa,ya,tx])=>{dot(a,b,P);add(a,b,'sta',t,xa,ya,tx)});
+ dot(37.438929,126.648638,'#fff');add(37.438929,126.648638,'pl','학익역 (예정)',.5,-.4,[-40,10]);
+ at(279,435,'mt','문학산 — 남쪽 배후 단절');
+}
+const st=document.createElement('div');st.className='star';st.textContent='★ 목적물';
+new kakao.maps.CustomOverlay({map,position:LL(T[0],T[1]),content:st,xAnchor:.5,yAnchor:.5,zIndex:9});
+document.title='ready';});}
+</script></body></html>
