@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>geo</title></head><body><pre id="o">working</pre>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=8296dfe26fce4e6b650a19d608abb913&autoload=false&libraries=services"></script>
+<script>
+const Q=[["target", "addr", "경기도 김포시 태장로 845"], ["한강센트럴자이 1단지", "kw", "김포 한강센트럴자이1단지"], ["1단지 정문 후보", "kw", "김포 한강센트럴자이1단지 정문"], ["1단지 상가 후보", "kw", "김포 한강센트럴자이1단지 상가"], ["한강센트럴자이 2단지", "addr", "경기도 김포시 태장로 846"], ["장기역", "addr", "경기도 김포시 김포한강1로 59"]];
+kakao.maps.load(async()=>{const g=new kakao.maps.services.Geocoder(),p=new kakao.maps.services.Places();const R={};
+for(const [k,t,q] of Q){R[k]=await new Promise(res=>{const cb=(d,s)=>res(s===kakao.maps.services.Status.OK?[+(+d[0].y).toFixed(6),+(+d[0].x).toFixed(6),d[0].place_name||d[0].address_name]:null);t==='addr'?g.addressSearch(q,cb):p.keywordSearch(q,cb)})}
+document.getElementById('o').textContent=JSON.stringify(R);document.title='done'});
+</script></body></html>
