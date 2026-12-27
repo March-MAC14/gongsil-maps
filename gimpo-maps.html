@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>보고서용 지도</title>
+<style>html,body{margin:0;background:#fff;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#map{width:780px;height:644px}
+.lb{font-size:13px;font-weight:700;padding:2px 7px;border-radius:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.3);border:1.5px solid #fff}
+.apt{background:#173F35;color:#fff}.sch{background:#2A5D78;color:#fff}.pl{background:#fff;color:#2A5D78;border:1.5px dashed #2A5D78}
+.sta{background:#8E44AD;color:#fff}.big{background:#AF8C45;color:#fff}.area{background:rgba(255,255,255,.88);color:#173F35;font-size:14px;border:1.5px solid #173F35}
+.star{background:#C0392B;color:#fff;font-weight:800;font-size:14px;padding:3px 9px;border-radius:5px;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.4);white-space:nowrap}
+.rl{color:#8a6a28;font-weight:800;font-size:14px;background:rgba(255,255,255,.9);border-radius:4px;padding:0 5px}
+</style></head><body><div id="map"></div>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=8296dfe26fce4e6b650a19d608abb913&autoload=false"></script>
+<script>
+{const L={"한강센트럴자이 1단지": [37.634486,126.677052,"apt",3481], "한강센트럴자이 2단지": [37.635568,126.672682,"apt",598], "장기역": [37.644065,126.669053,"sta",null]};
+const T=[37.635793,126.677146];const m=(new URLSearchParams(location.search).get('m')||'1');
+kakao.maps.load(()=>{const LL=(a,b)=>new kakao.maps.LatLng(a,b);
+const map=new kakao.maps.Map(document.getElementById('map'),{center:LL(T[0],T[1]),level:5,draggable:false,scrollwheel:false,disableDoubleClickZoom:true});
+const rings=m==='1'?[500,1000]:[1000,2000,3000];const R=rings[rings.length-1]*1.06;
+const dlat=R/111000,dlng=R/(111000*Math.cos(T[0]*Math.PI/180));
+const b=new kakao.maps.LatLngBounds(LL(T[0]-dlat,T[1]-dlng),LL(T[0]+dlat,T[1]+dlng));map.setBounds(b,0,0,0,0);
+rings.forEach((r,i)=>{new kakao.maps.Circle({map,center:LL(T[0],T[1]),radius:r,strokeWeight:2.5,strokeColor:'#AF8C45',strokeOpacity:1,strokeStyle:'dash',fillColor:'#AF8C45',fillOpacity:i===0?.08:0});
+ const el=document.createElement('span');el.className='rl';el.textContent=r>=1000?(r/1000)+'km':r+'m';
+ new kakao.maps.CustomOverlay({map,position:LL(T[0]-r/111000*0.71,T[1]+r/(111000*Math.cos(T[0]*Math.PI/180))*0.71),content:el,yAnchor:.5});});
+const add=(lat,lng,cls,txt,xa=.5,ya=1.2)=>{const el=document.createElement('div');el.className='lb '+cls;el.textContent=txt;new kakao.maps.CustomOverlay({map,position:LL(lat,lng),content:el,xAnchor:xa,yAnchor:ya,zIndex:3})};
+const dot=(lat,lng,col)=>{const el=document.createElement('div');el.style.cssText='width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);background:'+col;new kakao.maps.CustomOverlay({map,position:LL(lat,lng),content:el,xAnchor:.5,yAnchor:.5,zIndex:2})};
+const fmt=n=>n.toLocaleString('ko-KR');
+if(m==='1'){
+ const pos={'한강센트럴자이 1단지':[.5,-.5],'한강센트럴자이 2단지':[.5,1.5],'장기역':[.5,1.2]};
+ Object.entries(pos).forEach(([k,[xa,ya]])=>{const [lat,lng,kind,n]=L[k];
+  const cls=kind==='apt'?'apt':kind==='sta'?'sta':'pl';dot(lat,lng,kind==='apt'?'#173F35':'#8E44AD');
+  add(lat,lng,cls,kind==='apt'?k+' '+fmt(n)+'세대':k,xa,ya)});
+}else{
+ const pos={'한강센트럴자이 1단지':[.5,-.6],'한강센트럴자이 2단지':[1.03,.5],'장기역':[.5,1.5]};
+ Object.entries(pos).forEach(([k,[xa,ya]])=>{const [lat,lng,kind,n]=L[k];
+  const cls=kind==='apt'?'apt':kind==='sta'?'sta':'pl';dot(lat,lng,kind==='apt'?'#173F35':'#8E44AD');
+  add(lat,lng,cls,kind==='apt'?k+' '+fmt(n)+'세대':k,xa,ya)});
+}
+const st=document.createElement('div');st.className='star';st.textContent='★ 태장로 845 (대표주소)';
+new kakao.maps.CustomOverlay({map,position:LL(T[0],T[1]),content:st,xAnchor:.5,yAnchor:.5,zIndex:9});
+document.title='ready';});}
+</script></body></html>
