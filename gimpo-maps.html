@@ -28,7 +28,7 @@ if(m==='1'){
   const cls=kind==='apt'?'apt':kind==='sta'?'sta':'pl';dot(lat,lng,kind==='apt'?'#173F35':'#8E44AD');
   add(lat,lng,cls,kind==='apt'?k+' '+fmt(n)+'세대':k,xa,ya)});
 }else{
- const pos={'한강센트럴자이 1단지':[.5,-.6],'한강센트럴자이 2단지':[1.03,.5],'장기역':[.5,1.5]};
+ const pos={'한강센트럴자이 1단지':[.75,-2],'한강센트럴자이 2단지':[1.1,1.6],'장기역':[.5,1.5]};
  Object.entries(pos).forEach(([k,[xa,ya]])=>{const [lat,lng,kind,n]=L[k];
   const cls=kind==='apt'?'apt':kind==='sta'?'sta':'pl';dot(lat,lng,kind==='apt'?'#173F35':'#8E44AD');
   add(lat,lng,cls,kind==='apt'?k+' '+fmt(n)+'세대':k,xa,ya)});
